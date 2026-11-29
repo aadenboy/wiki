@@ -106,7 +106,7 @@ const subs = [
 	"Terrible Terrible Terrible Terrible Terrible HORRIBLE",
 	"mhm. uyea. uhhuh. yep. I get this!!!",
 	"So glad the internet archive exists",
-	"<span style=\"background-color: #000;position: relative;\"><span style=\"position: absolute; transform: scaleX(0); -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none;\" unselectable=\"on\">this joke doesn't work with a screen reader unfortunately</span><span aria-hidden=\"true\">you just lost the game lmao</span></span>",  // accessibility my beloved
+	"<span style=\"background-color: currentcolor;position: relative;\"><span style=\"position: absolute; transform: scaleX(0); -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none;\" unselectable=\"on\">this joke doesn't work with a screen reader unfortunately</span><span aria-hidden=\"true\">you just lost the game lmao</span></span>",  // accessibility my beloved
 	"DEPRECATE EVERYTHING. UPDATE EVERY TEN SECONDS.",
 	"oh? you're reading this? totally not gonna tell the advertisers... nooooo... definitely not...",
 	"I love you Wikipedia",
