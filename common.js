@@ -152,16 +152,12 @@ $(function () {
     const url = window.location.href;
     const urlParams = new URLSearchParams(window.location.search);
     if (!url.match("index.php") && urlParams.get("action") == "edit") {
-    	if (!nols) localStorage.setItem("originalReferrer", localStorage.getItem("originalReferrer") || document.referrer);
         document.location.replace(window.location.origin + window.location.pathname + "%3Faction=edit");
         return;
     }
-    if (!url.match("index.php") && document.querySelector('meta[name="page-is-redirect"][content="yes"]') && urlParams.get("redirect") != "no") {
-    	if (!nols) localStorage.setItem("originalReferrer", localStorage.getItem("originalReferrer") || document.referrer);
-	    document.location.replace(document.querySelector('.redirectText a').href);
-	    return;
-	}
 	if (url.match("index.php")) return;
+	if (document.querySelector('meta[name="page-no-visits"][content="yes"]')) return;
+	
 	const title = encodeURIComponent(document.getElementById("firstHeading").innerText.replace(/ /g, "_"));
     if (title == "404") return;
 
@@ -179,9 +175,7 @@ $(function () {
 	    session.pages[title] = true;
 	    localStorage.setItem("session", JSON.stringify(session));
 	}
-	const referrer = (nols ? "" : localStorage.getItem("originalReferrer")) || document.referrer;
-	if (referrer) api += "&referrer=" + encodeURIComponent(referrer);
-	if (!nols) localStorage.removeItem("originalReferrer");
+	if (document.referrer) api += "&referrer=" + encodeURIComponent(document.referrer);
     
     fetch(api)
 	  .then((response) => {
@@ -198,4 +192,10 @@ $(function () {
 	  .catch((error) => {
 	    console.error('Could not fetch:', error);
 	  });
+	  
+	// for tracking I'll allow redirects to ping a visit. because the referrer isn't being preserved anyways >:(
+	if (!url.match("index.php") && document.querySelector('meta[name="page-is-redirect"][content="yes"]') && urlParams.get("redirect") != "no") {
+	    document.location.replace(document.querySelector('.redirectText a').href);
+	    return;
+	}
 });
