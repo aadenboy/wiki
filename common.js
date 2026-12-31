@@ -156,13 +156,10 @@ $(function () {
         return;
     }
 	if (url.match("index.php")) return;
-	if (document.querySelector('meta[name="page-no-visits"][content="yes"]')) return;
 	
 	const title = encodeURIComponent(document.getElementById("firstHeading").innerText.replace(/ /g, "_"));
-    if (title == "404") return;
-
 	let api = "https://script.google.com/macros/s/AKfycbxI_yTp1bqmfI_tgbT6u4KbM-JuhQz66WeesIX6jcGg9OGMv6tY3MXz0mbTDivYJdvycw/exec?page=" + title;
-	if (nols) api += "&nocount=true";
+	if (nols || title == "404" || document.querySelector('meta[name="page-no-visits"][content="yes"]')) api += "&nocount=true";
 	else {
 	    const session = JSON.parse(localStorage.getItem("session") || '{"start":0,"pages":{}}');
 	    const now = Math.floor(Date.now() / 1000);
@@ -177,8 +174,17 @@ $(function () {
 	}
 	if (document.referrer) api += "&referrer=" + encodeURIComponent(document.referrer);
     
+	const redir = () => {
+		// for tracking I'll allow redirects to ping a visit. because the referrer isn't being preserved anyways >:(
+		if (!url.match("index.php") && document.querySelector('meta[name="page-is-redirect"][content="yes"]') && urlParams.get("redirect") != "no") {
+			document.location.replace(document.querySelector('.redirectText a').href);
+			return;
+		}
+	}
+
     fetch(api)
 	  .then((response) => {
+		redir();
 	    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
 	    return response.json();
 	  })
@@ -190,12 +196,9 @@ $(function () {
 	    document.getElementById("mw-panel").append(counter);
 	  })
 	  .catch((error) => {
+		redir();
 	    console.error('Could not fetch:', error);
 	  });
 	  
-	// for tracking I'll allow redirects to ping a visit. because the referrer isn't being preserved anyways >:(
-	if (!url.match("index.php") && document.querySelector('meta[name="page-is-redirect"][content="yes"]') && urlParams.get("redirect") != "no") {
-	    document.location.replace(document.querySelector('.redirectText a').href);
-	    return;
-	}
+	setTimeout(redir, 5000); // juuuust in case
 });

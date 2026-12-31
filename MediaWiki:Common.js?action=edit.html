@@ -189,13 +189,10 @@ $(function () {
         return;
     }
 	if (url.match("index.php")) return;
-	if (document.querySelector('meta[name="page-no-visits"][content="yes"]')) return;
 	
 	const title = encodeURIComponent(document.getElementById("firstHeading").innerText.replace(/ /g, "_"));
-    if (title == "404") return;
-
 	let api = "https://script.google.com/macros/s/AKfycbxI_yTp1bqmfI_tgbT6u4KbM-JuhQz66WeesIX6jcGg9OGMv6tY3MXz0mbTDivYJdvycw/exec?page=" + title;
-	if (nols) api += "&amp;nocount=true";
+	if (nols || title == "404" || document.querySelector('meta[name="page-no-visits"][content="yes"]')) api += "&amp;nocount=true";
 	else {
 	    const session = JSON.parse(localStorage.getItem("session") || '{"start":0,"pages":{}}');
 	    const now = Math.floor(Date.now() / 1000);
@@ -210,8 +207,17 @@ $(function () {
 	}
 	if (document.referrer) api += "&amp;referrer=" + encodeURIComponent(document.referrer);
     
+	const redir = () =&gt; {
+		// for tracking I'll allow redirects to ping a visit. because the referrer isn't being preserved anyways &gt;:(
+		if (!url.match("index.php") &amp;&amp; document.querySelector('meta[name="page-is-redirect"][content="yes"]') &amp;&amp; urlParams.get("redirect") != "no") {
+			document.location.replace(document.querySelector('.redirectText a').href);
+			return;
+		}
+	}
+
     fetch(api)
 	  .then((response) =&gt; {
+		redir();
 	    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
 	    return response.json();
 	  })
@@ -223,14 +229,11 @@ $(function () {
 	    document.getElementById("mw-panel").append(counter);
 	  })
 	  .catch((error) =&gt; {
+		redir();
 	    console.error('Could not fetch:', error);
 	  });
 	  
-	// for tracking I'll allow redirects to ping a visit. because the referrer isn't being preserved anyways &gt;:(
-	if (!url.match("index.php") &amp;&amp; document.querySelector('meta[name="page-is-redirect"][content="yes"]') &amp;&amp; urlParams.get("redirect") != "no") {
-	    document.location.replace(document.querySelector('.redirectText a').href);
-	    return;
-	}
+	setTimeout(redir, 5000); // juuuust in case
 });
 </textarea><div class="templatesUsed"><div class="mw-templatesUsedExplanation"><p>Template used on this page:
 </p></div><ul>
